@@ -1,0 +1,1983 @@
+<html lang="en">
+
+<head>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mHC: Manifold-Constrained Hyper-Connections - Paper Explainer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn.active {
+            border-bottom: 2px solid #38bdf8;
+            color: #38bdf8;
+        }
+
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes flow {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(200px);
+                opacity: 0;
+            }
+        }
+
+        .signal-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #38bdf8;
+            animation: flow 2s linear infinite;
+        }
+    </style>
+    <style>
+        *,
+        ::before,
+        ::after {
+            --tw-border-spacing-x: 0;
+            --tw-border-spacing-y: 0;
+            --tw-translate-x: 0;
+            --tw-translate-y: 0;
+            --tw-rotate: 0;
+            --tw-skew-x: 0;
+            --tw-skew-y: 0;
+            --tw-scale-x: 1;
+            --tw-scale-y: 1;
+            --tw-pan-x: ;
+            --tw-pan-y: ;
+            --tw-pinch-zoom: ;
+            --tw-scroll-snap-strictness: proximity;
+            --tw-gradient-from-position: ;
+            --tw-gradient-via-position: ;
+            --tw-gradient-to-position: ;
+            --tw-ordinal: ;
+            --tw-slashed-zero: ;
+            --tw-numeric-figure: ;
+            --tw-numeric-spacing: ;
+            --tw-numeric-fraction: ;
+            --tw-ring-inset: ;
+            --tw-ring-offset-width: 0px;
+            --tw-ring-offset-color: #fff;
+            --tw-ring-color: rgb(59 130 246 / 0.5);
+            --tw-ring-offset-shadow: 0 0 #0000;
+            --tw-ring-shadow: 0 0 #0000;
+            --tw-shadow: 0 0 #0000;
+            --tw-shadow-colored: 0 0 #0000;
+            --tw-blur: ;
+            --tw-brightness: ;
+            --tw-contrast: ;
+            --tw-grayscale: ;
+            --tw-hue-rotate: ;
+            --tw-invert: ;
+            --tw-saturate: ;
+            --tw-sepia: ;
+            --tw-drop-shadow: ;
+            --tw-backdrop-blur: ;
+            --tw-backdrop-brightness: ;
+            --tw-backdrop-contrast: ;
+            --tw-backdrop-grayscale: ;
+            --tw-backdrop-hue-rotate: ;
+            --tw-backdrop-invert: ;
+            --tw-backdrop-opacity: ;
+            --tw-backdrop-saturate: ;
+            --tw-backdrop-sepia: ;
+            --tw-contain-size: ;
+            --tw-contain-layout: ;
+            --tw-contain-paint: ;
+            --tw-contain-style:
+        }
+
+        ::backdrop {
+            --tw-border-spacing-x: 0;
+            --tw-border-spacing-y: 0;
+            --tw-translate-x: 0;
+            --tw-translate-y: 0;
+            --tw-rotate: 0;
+            --tw-skew-x: 0;
+            --tw-skew-y: 0;
+            --tw-scale-x: 1;
+            --tw-scale-y: 1;
+            --tw-pan-x: ;
+            --tw-pan-y: ;
+            --tw-pinch-zoom: ;
+            --tw-scroll-snap-strictness: proximity;
+            --tw-gradient-from-position: ;
+            --tw-gradient-via-position: ;
+            --tw-gradient-to-position: ;
+            --tw-ordinal: ;
+            --tw-slashed-zero: ;
+            --tw-numeric-figure: ;
+            --tw-numeric-spacing: ;
+            --tw-numeric-fraction: ;
+            --tw-ring-inset: ;
+            --tw-ring-offset-width: 0px;
+            --tw-ring-offset-color: #fff;
+            --tw-ring-color: rgb(59 130 246 / 0.5);
+            --tw-ring-offset-shadow: 0 0 #0000;
+            --tw-ring-shadow: 0 0 #0000;
+            --tw-shadow: 0 0 #0000;
+            --tw-shadow-colored: 0 0 #0000;
+            --tw-blur: ;
+            --tw-brightness: ;
+            --tw-contrast: ;
+            --tw-grayscale: ;
+            --tw-hue-rotate: ;
+            --tw-invert: ;
+            --tw-saturate: ;
+            --tw-sepia: ;
+            --tw-drop-shadow: ;
+            --tw-backdrop-blur: ;
+            --tw-backdrop-brightness: ;
+            --tw-backdrop-contrast: ;
+            --tw-backdrop-grayscale: ;
+            --tw-backdrop-hue-rotate: ;
+            --tw-backdrop-invert: ;
+            --tw-backdrop-opacity: ;
+            --tw-backdrop-saturate: ;
+            --tw-backdrop-sepia: ;
+            --tw-contain-size: ;
+            --tw-contain-layout: ;
+            --tw-contain-paint: ;
+            --tw-contain-style:
+        }
+
+        /* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */
+        *,
+        ::after,
+        ::before {
+            box-sizing: border-box;
+            border-width: 0;
+            border-style: solid;
+            border-color: #e5e7eb
+        }
+
+        ::after,
+        ::before {
+            --tw-content: ''
+        }
+
+        :host,
+        html {
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            -moz-tab-size: 4;
+            tab-size: 4;
+            font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        body {
+            margin: 0;
+            line-height: inherit
+        }
+
+        hr {
+            height: 0;
+            color: inherit;
+            border-top-width: 1px
+        }
+
+        abbr:where([title]) {
+            -webkit-text-decoration: underline dotted;
+            text-decoration: underline dotted
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-size: inherit;
+            font-weight: inherit
+        }
+
+        a {
+            color: inherit;
+            text-decoration: inherit
+        }
+
+        b,
+        strong {
+            font-weight: bolder
+        }
+
+        code,
+        kbd,
+        pre,
+        samp {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            font-size: 1em
+        }
+
+        small {
+            font-size: 80%
+        }
+
+        sub,
+        sup {
+            font-size: 75%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline
+        }
+
+        sub {
+            bottom: -.25em
+        }
+
+        sup {
+            top: -.5em
+        }
+
+        table {
+            text-indent: 0;
+            border-color: inherit;
+            border-collapse: collapse
+        }
+
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+            font-family: inherit;
+            font-feature-settings: inherit;
+            font-variation-settings: inherit;
+            font-size: 100%;
+            font-weight: inherit;
+            line-height: inherit;
+            letter-spacing: inherit;
+            color: inherit;
+            margin: 0;
+            padding: 0
+        }
+
+        button,
+        select {
+            text-transform: none
+        }
+
+        button,
+        input:where([type=button]),
+        input:where([type=reset]),
+        input:where([type=submit]) {
+            -webkit-appearance: button;
+            background-color: transparent;
+            background-image: none
+        }
+
+        :-moz-focusring {
+            outline: auto
+        }
+
+        :-moz-ui-invalid {
+            box-shadow: none
+        }
+
+        progress {
+            vertical-align: baseline
+        }
+
+        ::-webkit-inner-spin-button,
+        ::-webkit-outer-spin-button {
+            height: auto
+        }
+
+        [type=search] {
+            -webkit-appearance: textfield;
+            outline-offset: -2px
+        }
+
+        ::-webkit-search-decoration {
+            -webkit-appearance: none
+        }
+
+        ::-webkit-file-upload-button {
+            -webkit-appearance: button;
+            font: inherit
+        }
+
+        summary {
+            display: list-item
+        }
+
+        blockquote,
+        dd,
+        dl,
+        figure,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        hr,
+        p,
+        pre {
+            margin: 0
+        }
+
+        fieldset {
+            margin: 0;
+            padding: 0
+        }
+
+        legend {
+            padding: 0
+        }
+
+        menu,
+        ol,
+        ul {
+            list-style: none;
+            margin: 0;
+            padding: 0
+        }
+
+        dialog {
+            padding: 0
+        }
+
+        textarea {
+            resize: vertical
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            opacity: 1;
+            color: #9ca3af
+        }
+
+        [role=button],
+        button {
+            cursor: pointer
+        }
+
+        :disabled {
+            cursor: default
+        }
+
+        audio,
+        canvas,
+        embed,
+        iframe,
+        img,
+        object,
+        svg,
+        video {
+            display: block;
+            vertical-align: middle
+        }
+
+        img,
+        video {
+            max-width: 100%;
+            height: auto
+        }
+
+        [hidden]:where(:not([hidden=until-found])) {
+            display: none
+        }
+
+        .fixed {
+            position: fixed
+        }
+
+        .absolute {
+            position: absolute
+        }
+
+        .relative {
+            position: relative
+        }
+
+        .inset-0 {
+            inset: 0px
+        }
+
+        .top-0 {
+            top: 0px
+        }
+
+        .z-0 {
+            z-index: 0
+        }
+
+        .z-10 {
+            z-index: 10
+        }
+
+        .z-50 {
+            z-index: 50
+        }
+
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto
+        }
+
+        .mx-1 {
+            margin-left: 0.25rem;
+            margin-right: 0.25rem
+        }
+
+        .mb-12 {
+            margin-bottom: 3rem
+        }
+
+        .mb-16 {
+            margin-bottom: 4rem
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem
+        }
+
+        .mb-6 {
+            margin-bottom: 1.5rem
+        }
+
+        .mb-8 {
+            margin-bottom: 2rem
+        }
+
+        .mt-1 {
+            margin-top: 0.25rem
+        }
+
+        .mt-10 {
+            margin-top: 2.5rem
+        }
+
+        .mt-2 {
+            margin-top: 0.5rem
+        }
+
+        .mt-4 {
+            margin-top: 1rem
+        }
+
+        .mt-8 {
+            margin-top: 2rem
+        }
+
+        .flex {
+            display: flex
+        }
+
+        .inline-flex {
+            display: inline-flex
+        }
+
+        .grid {
+            display: grid
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .h-12 {
+            height: 3rem
+        }
+
+        .h-16 {
+            height: 4rem
+        }
+
+        .h-64 {
+            height: 16rem
+        }
+
+        .h-80 {
+            height: 20rem
+        }
+
+        .h-full {
+            height: 100%
+        }
+
+        .min-h-\[400px\] {
+            min-height: 400px
+        }
+
+        .w-12 {
+            width: 3rem
+        }
+
+        .w-full {
+            width: 100%
+        }
+
+        .w-8 {
+            width: 2rem
+        }
+
+        .max-w-2xl {
+            max-width: 42rem
+        }
+
+        .max-w-7xl {
+            max-width: 80rem
+        }
+
+        .max-w-md {
+            max-width: 28rem
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr))
+        }
+
+        .flex-col {
+            flex-direction: column
+        }
+
+        .items-start {
+            align-items: flex-start
+        }
+
+        .items-end {
+            align-items: flex-end
+        }
+
+        .items-center {
+            align-items: center
+        }
+
+        .justify-center {
+            justify-content: center
+        }
+
+        .justify-between {
+            justify-content: space-between
+        }
+
+        .justify-around {
+            justify-content: space-around
+        }
+
+        .gap-16 {
+            gap: 4rem
+        }
+
+        .gap-2 {
+            gap: 0.5rem
+        }
+
+        .gap-3 {
+            gap: 0.75rem
+        }
+
+        .gap-4 {
+            gap: 1rem
+        }
+
+        .gap-6 {
+            gap: 1.5rem
+        }
+
+        .gap-8 {
+            gap: 2rem
+        }
+
+        .space-x-8> :not([hidden])~ :not([hidden]) {
+            --tw-space-x-reverse: 0;
+            margin-right: calc(2rem * var(--tw-space-x-reverse));
+            margin-left: calc(2rem * calc(1 - var(--tw-space-x-reverse)))
+        }
+
+        .space-y-4> :not([hidden])~ :not([hidden]) {
+            --tw-space-y-reverse: 0;
+            margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
+            margin-bottom: calc(1rem * var(--tw-space-y-reverse))
+        }
+
+        .space-y-6> :not([hidden])~ :not([hidden]) {
+            --tw-space-y-reverse: 0;
+            margin-top: calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));
+            margin-bottom: calc(1.5rem * var(--tw-space-y-reverse))
+        }
+
+        .overflow-hidden {
+            overflow: hidden
+        }
+
+        .overflow-x-hidden {
+            overflow-x: hidden
+        }
+
+        .rounded {
+            border-radius: 0.25rem
+        }
+
+        .rounded-2xl {
+            border-radius: 1rem
+        }
+
+        .rounded-full {
+            border-radius: 9999px
+        }
+
+        .rounded-lg {
+            border-radius: 0.5rem
+        }
+
+        .rounded-xl {
+            border-radius: 0.75rem
+        }
+
+        .rounded-t-md {
+            border-top-left-radius: 0.375rem;
+            border-top-right-radius: 0.375rem
+        }
+
+        .border {
+            border-width: 1px
+        }
+
+        .border-b {
+            border-bottom-width: 1px
+        }
+
+        .border-t {
+            border-top-width: 1px
+        }
+
+        .border-t-4 {
+            border-top-width: 4px
+        }
+
+        .border-sky-500 {
+            --tw-border-opacity: 1;
+            border-color: rgb(14 165 233 / var(--tw-border-opacity, 1))
+        }
+
+        .border-sky-500\/30 {
+            border-color: rgb(14 165 233 / 0.3)
+        }
+
+        .border-slate-700 {
+            --tw-border-opacity: 1;
+            border-color: rgb(51 65 85 / var(--tw-border-opacity, 1))
+        }
+
+        .border-slate-800 {
+            --tw-border-opacity: 1;
+            border-color: rgb(30 41 59 / var(--tw-border-opacity, 1))
+        }
+
+        .border-transparent {
+            border-color: transparent
+        }
+
+        .border-t-sky-500 {
+            --tw-border-opacity: 1;
+            border-top-color: rgb(14 165 233 / var(--tw-border-opacity, 1))
+        }
+
+        .bg-blue-900\/50 {
+            background-color: rgb(30 58 138 / 0.5)
+        }
+
+        .bg-emerald-600 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(5 150 105 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-emerald-900\/50 {
+            background-color: rgb(6 78 59 / 0.5)
+        }
+
+        .bg-purple-900\/50 {
+            background-color: rgb(88 28 135 / 0.5)
+        }
+
+        .bg-sky-600 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(2 132 199 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-sky-900\/30 {
+            background-color: rgb(12 74 110 / 0.3)
+        }
+
+        .bg-slate-800 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-slate-800\/50 {
+            background-color: rgb(30 41 59 / 0.5)
+        }
+
+        .bg-slate-900 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-slate-900\/90 {
+            background-color: rgb(15 23 42 / 0.9)
+        }
+
+        .bg-slate-950 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-emerald-500 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(16 185 129 / var(--tw-bg-opacity, 1))
+        }
+
+        .object-cover {
+            object-fit: cover
+        }
+
+        .p-1 {
+            padding: 0.25rem
+        }
+
+        .p-4 {
+            padding: 1rem
+        }
+
+        .p-6 {
+            padding: 1.5rem
+        }
+
+        .p-8 {
+            padding: 2rem
+        }
+
+        .px-3 {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem
+        }
+
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem
+        }
+
+        .px-8 {
+            padding-left: 2rem;
+            padding-right: 2rem
+        }
+
+        .py-1 {
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem
+        }
+
+        .py-12 {
+            padding-top: 3rem;
+            padding-bottom: 3rem
+        }
+
+        .py-20 {
+            padding-top: 5rem;
+            padding-bottom: 5rem
+        }
+
+        .py-3 {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem
+        }
+
+        .pb-20 {
+            padding-bottom: 5rem
+        }
+
+        .pb-4 {
+            padding-bottom: 1rem
+        }
+
+        .pt-32 {
+            padding-top: 8rem
+        }
+
+        .text-left {
+            text-align: left
+        }
+
+        .text-center {
+            text-align: center
+        }
+
+        .font-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
+        }
+
+        .text-3xl {
+            font-size: 1.875rem;
+            line-height: 2.25rem
+        }
+
+        .text-5xl {
+            font-size: 3rem;
+            line-height: 1
+        }
+
+        .text-lg {
+            font-size: 1.125rem;
+            line-height: 1.75rem
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+            line-height: 1.25rem
+        }
+
+        .text-xl {
+            font-size: 1.25rem;
+            line-height: 1.75rem
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+            line-height: 1rem
+        }
+
+        .font-bold {
+            font-weight: 700
+        }
+
+        .font-extrabold {
+            font-weight: 800
+        }
+
+        .font-medium {
+            font-weight: 500
+        }
+
+        .font-semibold {
+            font-weight: 600
+        }
+
+        .uppercase {
+            text-transform: uppercase
+        }
+
+        .tracking-tight {
+            letter-spacing: -0.025em
+        }
+
+        .tracking-wide {
+            letter-spacing: 0.025em
+        }
+
+        .tracking-wider {
+            letter-spacing: 0.05em
+        }
+
+        .text-blue-400 {
+            --tw-text-opacity: 1;
+            color: rgb(96 165 250 / var(--tw-text-opacity, 1))
+        }
+
+        .text-emerald-400 {
+            --tw-text-opacity: 1;
+            color: rgb(52 211 153 / var(--tw-text-opacity, 1))
+        }
+
+        .text-purple-400 {
+            --tw-text-opacity: 1;
+            color: rgb(192 132 252 / var(--tw-text-opacity, 1))
+        }
+
+        .text-red-400 {
+            --tw-text-opacity: 1;
+            color: rgb(248 113 113 / var(--tw-text-opacity, 1))
+        }
+
+        .text-sky-400 {
+            --tw-text-opacity: 1;
+            color: rgb(56 189 248 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-200 {
+            --tw-text-opacity: 1;
+            color: rgb(226 232 240 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-300 {
+            --tw-text-opacity: 1;
+            color: rgb(203 213 225 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-400 {
+            --tw-text-opacity: 1;
+            color: rgb(148 163 184 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-500 {
+            --tw-text-opacity: 1;
+            color: rgb(100 116 139 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-600 {
+            --tw-text-opacity: 1;
+            color: rgb(71 85 105 / var(--tw-text-opacity, 1))
+        }
+
+        .text-white {
+            --tw-text-opacity: 1;
+            color: rgb(255 255 255 / var(--tw-text-opacity, 1))
+        }
+
+        .text-yellow-500 {
+            --tw-text-opacity: 1;
+            color: rgb(234 179 8 / var(--tw-text-opacity, 1))
+        }
+
+        .opacity-20 {
+            opacity: 0.2
+        }
+
+        .shadow {
+            --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
+            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+        }
+
+        .shadow-lg {
+            --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+        }
+
+        .shadow-sky-500\/20 {
+            --tw-shadow-color: rgb(14 165 233 / 0.2);
+            --tw-shadow: var(--tw-shadow-colored)
+        }
+
+        .drop-shadow-xl {
+            --tw-drop-shadow: drop-shadow(0 20px 13px rgb(0 0 0 / 0.03)) drop-shadow(0 8px 5px rgb(0 0 0 / 0.08));
+            filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)
+        }
+
+        .backdrop-blur {
+            --tw-backdrop-blur: blur(8px);
+            -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+            backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)
+        }
+
+        .transition-all {
+            transition-property: all;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms
+        }
+
+        .transition-colors {
+            transition-property: color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms
+        }
+
+        .transition-transform {
+            transition-property: transform;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms
+        }
+
+        .duration-300 {
+            transition-duration: 300ms
+        }
+
+        .hover\:translate-y-\[-4px\]:hover {
+            --tw-translate-y: -4px;
+            transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
+        }
+
+        .hover\:border-emerald-500\/50:hover {
+            border-color: rgb(16 185 129 / 0.5)
+        }
+
+        .hover\:border-purple-500\/50:hover {
+            border-color: rgb(168 85 247 / 0.5)
+        }
+
+        .hover\:border-sky-500\/50:hover {
+            border-color: rgb(14 165 233 / 0.5)
+        }
+
+        .hover\:bg-sky-500:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(14 165 233 / var(--tw-bg-opacity, 1))
+        }
+
+        .hover\:bg-slate-700:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1))
+        }
+
+        .hover\:text-sky-400:hover {
+            --tw-text-opacity: 1;
+            color: rgb(56 189 248 / var(--tw-text-opacity, 1))
+        }
+
+        .hover\:text-white:hover {
+            --tw-text-opacity: 1;
+            color: rgb(255 255 255 / var(--tw-text-opacity, 1))
+        }
+
+        .group:hover .group-hover\:text-emerald-400 {
+            --tw-text-opacity: 1;
+            color: rgb(52 211 153 / var(--tw-text-opacity, 1))
+        }
+
+        .group:hover .group-hover\:text-purple-400 {
+            --tw-text-opacity: 1;
+            color: rgb(192 132 252 / var(--tw-text-opacity, 1))
+        }
+
+        .group:hover .group-hover\:text-sky-400 {
+            --tw-text-opacity: 1;
+            color: rgb(56 189 248 / var(--tw-text-opacity, 1))
+        }
+
+        @media (min-width: 640px) {
+            .sm\:px-6 {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem
+            }
+        }
+
+        @media (min-width: 768px) {
+            .md\:flex {
+                display: flex
+            }
+
+            .md\:grid-cols-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .md\:grid-cols-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr))
+            }
+
+            .md\:grid-cols-4 {
+                grid-template-columns: repeat(4, minmax(0, 1fr))
+            }
+
+            .md\:text-7xl {
+                font-size: 4.5rem;
+                line-height: 1
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .lg\:col-span-1 {
+                grid-column: span 1 / span 1
+            }
+
+            .lg\:col-span-2 {
+                grid-column: span 2 / span 2
+            }
+
+            .lg\:grid-cols-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .lg\:grid-cols-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr))
+            }
+
+            .lg\:px-8 {
+                padding-left: 2rem;
+                padding-right: 2rem
+            }
+
+            .lg\:pb-32 {
+                padding-bottom: 8rem
+            }
+
+            .lg\:pt-48 {
+                padding-top: 12rem
+            }
+        }
+    </style>
+    <link type="text/css"
+        href="https://fonts.googleapis.com/css2?family=Google+Symbols:opsz,wght,FILL,GRAD,ROND@24,400,0,0,50&amp;icon_names=link"
+        rel="stylesheet">
+    <style id="dyn-img-link-styles-di-script">
+        .dyn-img-link-wrapper-di-script {
+            anchor-scope: all;
+            display: contents;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dyn-img-link-wrapper-di-script img {
+            anchor-name: --photo;
+            display: block;
+            max-width: 100%;
+        }
+
+        .dyn-img-link-di-script {
+            z-index: 999999;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 9999px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            color: white;
+            height: clamp(13px, calc(max(anchor-size(width), anchor-size(height)) * 0.3), 21px);
+            width: clamp(13px, calc(max(anchor-size(width), anchor-size(height)) * 0.3), 21px);
+            padding: 4px;
+            position: absolute;
+
+            bottom: anchor(bottom);
+            left: anchor(left);
+            margin-left: 10px;
+            margin-bottom: 10px;
+
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .dyn-img-link-di-script:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .dyn-img-link-di-script span {
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        .dyn-img-attribution-button-di-script {
+            z-index: 999999;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 9999px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            color: white;
+            width: clamp(13px, calc(max(anchor-size(width), anchor-size(height)) * 0.3), 21px);
+            height: clamp(13px, calc(max(anchor-size(width), anchor-size(height)) * 0.3), 21px);
+            padding: 4px;
+
+            position: absolute;
+            position-anchor: --photo;
+            top: anchor(top);
+            right: anchor(right);
+            margin-top: 10px;
+            margin-right: 10px;
+
+            transition: background-color 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dyn-img-attribution-button-di-script:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .dyn-img-attribution-button-di-script span {
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        .dyn-img-inline-attribution-di-script {
+            z-index: 999999;
+            font-size: 12px;
+            padding: 4px;
+            display: none;
+
+            position: absolute;
+            position-anchor: --photo;
+            bottom: anchor(bottom);
+            right: anchor(right);
+            margin-bottom: 8px;
+            margin-right: 8px;
+
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: right;
+
+            white-space: nowrap;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 9999px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+    </style>
+</head>
+
+<body class="overflow-x-hidden">
+
+    <!-- Navigation / Progress -->
+    <nav class="fixed top-0 w-full z-50 bg-slate-900/90 border-b border-slate-800 backdrop-blur">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sky-400">hub</span>
+                    <span class="font-bold text-xl tracking-tight">DeepSeek <span class="text-sky-400">mHC</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#intro" class="hover:text-sky-400 transition-colors text-sm font-medium">Introduction</a>
+                    <a href="#architecture"
+                        class="hover:text-sky-400 transition-colors text-sm font-medium">Architecture</a>
+                    <a href="#stability" class="hover:text-sky-400 transition-colors text-sm font-medium">Stability
+                        &amp; Logic</a>
+                    <a href="#results" class="hover:text-sky-400 transition-colors text-sm font-medium">Results</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="intro" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div class="absolute inset-0 z-0 opacity-20">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="w-full h-full object-cover">
+                <rect width="1600" height="900" fill="#0f172a" />
+                <defs>
+                    <radialGradient id="grad1" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:0.2" />
+                        <stop offset="100%" style="stop-color:#0f172a;stop-opacity:0" />
+                    </radialGradient>
+                    <radialGradient id="grad2" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:#10b981;stop-opacity:0.2" />
+                        <stop offset="100%" style="stop-color:#0f172a;stop-opacity:0" />
+                    </radialGradient>
+                </defs>
+                <circle cx="800" cy="450" r="600" fill="url(#grad1)" />
+                <circle cx="400" cy="200" r="400" fill="url(#grad2)" />
+                <g stroke="#38bdf8" stroke-width="0.5" opacity="0.3">
+                    <path d="M0 100 Q 400 0, 800 100 T 1600 100" fill="none" />
+                    <path d="M0 200 Q 400 100, 800 200 T 1600 200" fill="none" />
+                    <path d="M0 300 Q 400 200, 800 300 T 1600 300" fill="none" />
+                    <path d="M0 400 Q 400 300, 800 400 T 1600 400" fill="none" />
+                    <path d="M0 500 Q 400 400, 800 500 T 1600 500" fill="none" />
+                    <path d="M0 600 Q 400 500, 800 600 T 1600 600" fill="none" />
+                </g>
+                <g stroke="#10b981" stroke-width="0.5" opacity="0.2">
+                    <circle cx="200" cy="300" r="2" fill="#10b981" />
+                    <circle cx="500" cy="150" r="2" fill="#10b981" />
+                    <circle cx="900" cy="600" r="2" fill="#10b981" />
+                    <line x1="200" y1="300" x2="500" y2="150" />
+                    <line x1="500" y1="150" x2="900" y2="600" />
+                    <line x1="200" y1="300" x2="900" y2="600" />
+                </g>
+            </svg>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-900/30 border border-sky-500/30 text-sky-400 text-xs font-semibold uppercase tracking-wide mb-6">
+                New Paper: arXiv:2512.24880v1
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-8">
+                <span class="gradient-text">Manifold-Constrained</span><br>Hyper-Connections
+            </h1>
+            <p class="mt-4 max-w-2xl mx-auto text-xl text-slate-300">
+                DeepSeek-AI presents a novel framework to solve the instability of wide residual streams.
+                By projecting connections onto the <span class="text-sky-400 font-bold">Birkhoff Polytope</span>, mHC
+                restores identity mapping and enables scalable, stable training.
+            </p>
+            <div class="mt-10 flex justify-center gap-4">
+                <a href="#architecture"
+                    class="px-8 py-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition-all shadow-lg shadow-sky-500/20">
+                    Explore the Architecture
+                </a>
+                <a href="#results"
+                    class="px-8 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition-all">
+                    View Results
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Architecture Comparison -->
+    <section id="architecture" class="py-20 bg-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">Evolution of Connectivity</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Compare the standard approach with Hyper-Connections and the
+                    proposed Manifold-Constrained solution.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Controls/Explanation -->
+                <div class="lg:col-span-1 space-y-4">
+                    <button onclick="setArch('resnet')" id="btn-resnet"
+                        class="w-full text-left p-6 rounded-xl card hover:border-sky-500/50 transition-all group border-sky-500">
+                        <h3 class="text-lg font-bold group-hover:text-sky-400 transition-colors">1. Standard Residual
+                        </h3>
+                        <p class="text-sm text-slate-400 mt-2">The classic ResNet skip connection. Stable but limited
+                            expressivity.</p>
+                    </button>
+                    <button onclick="setArch('hc')" id="btn-hc"
+                        class="w-full text-left p-6 rounded-xl card hover:border-purple-500/50 transition-all group border-transparent">
+                        <h3 class="text-lg font-bold group-hover:text-purple-400 transition-colors">2. Hyper-Connections
+                            (HC)</h3>
+                        <p class="text-sm text-slate-400 mt-2">Expands residual width ($n \times C$). High expressivity
+                            but numerically unstable (exploding gradients).</p>
+                    </button>
+                    <button onclick="setArch('mhc')" id="btn-mhc"
+                        class="w-full text-left p-6 rounded-xl card hover:border-emerald-500/50 transition-all group border-transparent">
+                        <h3 class="text-lg font-bold group-hover:text-emerald-400 transition-colors">3. mHC (Proposed)
+                        </h3>
+                        <p class="text-sm text-slate-400 mt-2">Projects connections to a manifold. Restores identity
+                            mapping stability while keeping high expressivity.</p>
+                    </button>
+                </div>
+
+                <!-- Visualizer -->
+                <div
+                    class="lg:col-span-2 card p-8 rounded-xl flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden">
+                    <div id="diagram-container" class="w-full max-w-md">
+                        <svg viewBox="0 0 200 300" class="w-full h-full text-slate-300 drop-shadow-xl">
+                            <!-- Input X -->
+                            <rect x="70" y="260" width="60" height="30" rx="4" fill="#475569"></rect>
+                            <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">x_l</text>
+
+                            <!-- Main Path -->
+                            <path d="M100 260 L100 220" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)">
+                            </path>
+
+                            <!-- Layer F Box -->
+                            <rect x="50" y="160" width="100" height="40" rx="4" fill="#0ea5e9" stroke="#38bdf8"
+                                stroke-width="2"></rect>
+                            <text x="100" y="185" text-anchor="middle" fill="white" font-size="12"
+                                font-weight="bold">Layer F</text>
+
+                            <!-- Arrows -->
+                            <path d="M100 220 L100 200" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)">
+                            </path>
+                            <path d="M100 160 L100 120" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)">
+                            </path>
+
+                            <!-- Skip Connection -->
+                            <path d="M100 240 L40 240 L40 100 L90 100" stroke="#94a3b8" stroke-width="2" fill="none"
+                                marker-end="url(#arrow)"></path>
+
+                            <!-- Addition -->
+                            <circle cx="100" cy="100" r="10" fill="#1e293b" stroke="currentColor" stroke-width="2">
+                            </circle>
+                            <text x="100" y="104" text-anchor="middle" fill="white" font-size="14">+</text>
+
+                            <!-- Output -->
+                            <path d="M100 90 L100 50" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)">
+                            </path>
+                            <rect x="70" y="20" width="60" height="30" rx="4" fill="#475569"></rect>
+                            <text x="100" y="40" text-anchor="middle" fill="white" font-size="12">x_{l+1}</text>
+
+                            <defs>
+                                <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="currentColor"></path>
+                                </marker>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <div id="diagram-caption"
+                        class="mt-8 text-center p-4 bg-slate-800/50 rounded-lg border border-slate-700 w-full">The input
+                        $x_l$ is added directly to the output of Layer F. <br><code
+                            class="text-sky-400">x_{l+1} = x_l + F(x_l)</code></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Problem & Solution (Interactive Simulation) -->
+    <section id="stability" class="py-20 bg-slate-950 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6">The "Identity Mapping" Problem</h2>
+                    <div class="space-y-6 text-slate-300">
+                        <p>
+                            In Deep Learning, being able to pass a signal through many layers without it exploding
+                            (getting too large) or vanishing (getting too small) is crucial. This is called the
+                            <strong>Identity Mapping Property</strong>.
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <span class="material-symbols-outlined text-red-400 mt-1">warning</span>
+                                <div>
+                                    <strong class="text-white">Hyper-Connections (HC):</strong>
+                                    <p class="text-sm mt-1">Uses unconstrained matrices ($H^{res}$) to mix streams. Over
+                                        many layers, these multiply, causing signals to explode (Values &gt; 3000!).</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="material-symbols-outlined text-emerald-400 mt-1">check_circle</span>
+                                <div>
+                                    <strong class="text-white">Solution (mHC):</strong>
+                                    <p class="text-sm mt-1">Constrains $H^{res}$ to be <strong>Doubly
+                                            Stochastic</strong> (rows &amp; cols sum to 1) using the <span
+                                            class="text-sky-400">Sinkhorn-Knopp</span> algorithm. This preserves the
+                                        signal norm perfectly.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Simulation Widget -->
+                <div class="card p-6 rounded-2xl border-t-4 border-t-sky-500">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-lg">Signal Propagation Simulator</h3>
+                        <div class="flex bg-slate-800 rounded-lg p-1">
+                            <button onclick="simMode='hc'; resetSim()"
+                                class="px-3 py-1 text-xs rounded font-medium hover:text-white transition-colors text-slate-400"
+                                id="sim-btn-hc">Unconstrained (HC)</button>
+                            <button onclick="simMode='mhc'; resetSim()"
+                                class="px-3 py-1 text-xs rounded font-medium bg-emerald-600 text-white shadow"
+                                id="sim-btn-mhc">Constrained (mHC)</button>
+                        </div>
+                    </div>
+
+                    <div class="h-64 bg-slate-900 rounded-lg relative overflow-hidden flex items-end justify-around px-4 pb-4"
+                        id="sim-container">
+                        <div class="w-8 mx-1 rounded-t-md transition-all duration-300 bg-emerald-500"
+                            style="height: 27.0046px;"></div>
+                        <div class="w-8 mx-1 rounded-t-md transition-all duration-300 bg-emerald-500"
+                            style="height: 31.2419px;"></div>
+                        <div class="w-8 mx-1 rounded-t-md transition-all duration-300 bg-emerald-500"
+                            style="height: 28.7627px;"></div>
+                        <div class="w-8 mx-1 rounded-t-md transition-all duration-300 bg-emerald-500"
+                            style="height: 30.5915px;"></div>
+                        <div class="w-8 mx-1 rounded-t-md transition-all duration-300 bg-emerald-500"
+                            style="height: 31.4409px;"></div>
+                        <div class="w-8 mx-1 rounded-t-md transition-all duration-300 bg-emerald-500"
+                            style="height: 32.6527px;"></div>
+                        <div class="w-8 mx-1 rounded-t-md transition-all duration-300 bg-emerald-500"
+                            style="height: 31.5978px;"></div>
+                        <div class="w-8 mx-1 rounded-t-md transition-all duration-300 bg-emerald-500"
+                            style="height: 27.1669px;"></div>
+                    </div>
+                    <div class="mt-4 flex justify-between text-xs text-slate-400">
+                        <span>Input Layer</span>
+                        <span>Layer 10</span>
+                        <span>Layer 20</span>
+                        <span>Layer 30</span>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <span id="sim-status" class="text-emerald-400 font-mono text-sm"><span
+                                class="text-emerald-400">Status: Stable (Norm Preserved)</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Implementation (Infrastructure) -->
+    <section class="py-20 bg-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">Efficient Infrastructure</h2>
+                <p class="text-slate-400">Complex topology usually means slow training. DeepSeek engineered around the
+                    "Memory Wall".</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="card p-6 rounded-xl hover:translate-y-[-4px] transition-transform duration-300">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-blue-900/50 flex items-center justify-center mb-4 text-blue-400">
+                        <span class="material-symbols-outlined">memory</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Kernel Fusion</h3>
+                    <p class="text-slate-400 text-sm">
+                        Fused multiple operations (scans, matrix muls) into unified kernels using
+                        <strong>TileLang</strong>. This minimizes memory bandwidth usage by keeping data in chip
+                        registers.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card p-6 rounded-xl hover:translate-y-[-4px] transition-transform duration-300">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-purple-900/50 flex items-center justify-center mb-4 text-purple-400">
+                        <span class="material-symbols-outlined">history</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Selective Recomputing</h3>
+                    <p class="text-slate-400 text-sm">
+                        Instead of storing all massive $n \times C$ intermediate states, mHC recomputes lightweight
+                        coefficients on-the-fly during backward pass, reducing memory footprint significantly.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="card p-6 rounded-xl hover:translate-y-[-4px] transition-transform duration-300">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-emerald-900/50 flex items-center justify-center mb-4 text-emerald-400">
+                        <span class="material-symbols-outlined">sync_alt</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">DualPipe Overlap</h3>
+                    <p class="text-slate-400 text-sm">
+                        Extended the DualPipe schedule to overlap the communication overhead of the widened residual
+                        stream with computation, hiding the latency cost.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="py-20 bg-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Empirical Results</h2>
+                <p class="text-slate-400">Validation on 27B Parameter Models.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Benchmark Chart -->
+                <div class="card p-6 rounded-xl">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-yellow-500">trophy</span>
+                        Downstream Tasks Performance
+                    </h3>
+                    <div class="h-80">
+                        <canvas id="benchmarkChart" width="542" height="320"
+                            style="display: block; box-sizing: border-box; height: 320px; width: 542px;"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-4 text-center">Data source: Table 4 of the paper. mHC
+                        outperforms Baseline and HC on reasoning tasks (BBH, DROP).</p>
+                </div>
+
+                <!-- Training Stability Chart (Illustrative) -->
+                <div class="card p-6 rounded-xl">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-red-400">ssid_chart</span>
+                        Training Stability (Loss Gap)
+                    </h3>
+                    <div class="h-80">
+                        <canvas id="stabilityChart" width="542" height="320"
+                            style="display: block; box-sizing: border-box; height: 320px; width: 542px;"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-4 text-center">Illustrative replication of Figure 2. Note the
+                        spike in HC (Unstable) vs the smooth convergence of mHC.</p>
+                </div>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="p-4 rounded-lg bg-slate-800 text-center border border-slate-700">
+                    <div class="text-3xl font-bold text-emerald-400">51.0</div>
+                    <div class="text-xs uppercase tracking-wider text-slate-500 mt-1">BBH Score</div>
+                </div>
+                <div class="p-4 rounded-lg bg-slate-800 text-center border border-slate-700">
+                    <div class="text-3xl font-bold text-emerald-400">74.7</div>
+                    <div class="text-xs uppercase tracking-wider text-slate-500 mt-1">GSM8K Accuracy</div>
+                </div>
+                <div class="p-4 rounded-lg bg-slate-800 text-center border border-slate-700">
+                    <div class="text-3xl font-bold text-sky-400">~1.0</div>
+                    <div class="text-xs uppercase tracking-wider text-slate-500 mt-1">Signal Norm (mHC)</div>
+                </div>
+                <div class="p-4 rounded-lg bg-slate-800 text-center border border-slate-700">
+                    <div class="text-3xl font-bold text-red-400">&gt;3000</div>
+                    <div class="text-xs uppercase tracking-wider text-slate-500 mt-1">Signal Norm (HC)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-slate-400 mb-4">Paper: <strong>Manifold-Constrained Hyper-Connections</strong>
+                (arXiv:2512.24880v1)</p>
+            <p class="text-slate-600 text-sm">Authors: Zhenda Xie, Yixuan Wei, Huanqi Cao, et al. (DeepSeek-AI)</p>
+            <div class="mt-8 flex justify-center gap-4">
+                <a href="#" class="text-slate-500 hover:text-white transition-colors"><span
+                        class="material-symbols-outlined">description</span> PDF</a>
+                <a href="#" class="text-slate-500 hover:text-white transition-colors"><span
+                        class="material-symbols-outlined">code</span> Code</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- Architecture Visualizer Logic ---
+        const archData = {
+            resnet: {
+                title: "Residual Connection",
+                svg: `
+                    <svg viewBox="0 0 200 300" class="w-full h-full text-slate-300 drop-shadow-xl">
+                        <!-- Input X -->
+                        <rect x="70" y="260" width="60" height="30" rx="4" fill="#475569" />
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">x_l</text>
+                        
+                        <!-- Main Path -->
+                        <path d="M100 260 L100 220" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+                        
+                        <!-- Layer F Box -->
+                        <rect x="50" y="160" width="100" height="40" rx="4" fill="#0ea5e9" stroke="#38bdf8" stroke-width="2" />
+                        <text x="100" y="185" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Layer F</text>
+                        
+                        <!-- Arrows -->
+                        <path d="M100 220 L100 200" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+                        <path d="M100 160 L100 120" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <!-- Skip Connection -->
+                        <path d="M100 240 L40 240 L40 100 L90 100" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arrow)" />
+                        
+                        <!-- Addition -->
+                        <circle cx="100" cy="100" r="10" fill="#1e293b" stroke="currentColor" stroke-width="2" />
+                        <text x="100" y="104" text-anchor="middle" fill="white" font-size="14">+</text>
+                        
+                        <!-- Output -->
+                        <path d="M100 90 L100 50" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+                        <rect x="70" y="20" width="60" height="30" rx="4" fill="#475569" />
+                        <text x="100" y="40" text-anchor="middle" fill="white" font-size="12">x_{l+1}</text>
+                        
+                        <defs>
+                            <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <path d="M0,0 L0,6 L9,3 z" fill="currentColor" />
+                            </marker>
+                        </defs>
+                    </svg>
+                `,
+                desc: "The input $x_l$ is added directly to the output of Layer F. <br><code class='text-sky-400'>x_{l+1} = x_l + F(x_l)</code>"
+            },
+            hc: {
+                title: "Hyper-Connections",
+                svg: `
+                    <svg viewBox="0 0 200 300" class="w-full h-full text-slate-300 drop-shadow-xl">
+                        <!-- Input X (Multi-stream) -->
+                        <rect x="60" y="260" width="80" height="30" rx="4" fill="#475569" />
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">x_l (n streams)</text>
+
+                        <!-- Branching -->
+                        <path d="M100 260 L100 230" stroke="currentColor" stroke-width="2" />
+                        
+                        <!-- H_pre -->
+                        <rect x="120" y="200" width="60" height="25" rx="4" fill="#a855f7" stroke="#d8b4fe" />
+                        <text x="150" y="217" text-anchor="middle" fill="white" font-size="10">H_pre</text>
+                        <path d="M100 230 L150 230 L150 225" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <!-- H_res -->
+                        <rect x="20" y="160" width="60" height="25" rx="4" fill="#a855f7" stroke="#d8b4fe" />
+                        <text x="50" y="177" text-anchor="middle" fill="white" font-size="10">H_res</text>
+                        <path d="M100 230 L50 230 L50 185" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <!-- Layer F -->
+                        <rect x="110" y="160" width="80" height="30" rx="4" fill="#0ea5e9" stroke="#38bdf8" stroke-width="2" />
+                        <text x="150" y="180" text-anchor="middle" fill="white" font-size="12">Layer F</text>
+                        <path d="M150 200 L150 190" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+                        
+                        <!-- H_post -->
+                        <rect x="120" y="120" width="60" height="25" rx="4" fill="#a855f7" stroke="#d8b4fe" />
+                        <text x="150" y="137" text-anchor="middle" fill="white" font-size="10">H_post</text>
+                        <path d="M150 160 L150 145" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <!-- Addition -->
+                        <circle cx="100" cy="80" r="10" fill="#1e293b" stroke="currentColor" stroke-width="2" />
+                        <text x="100" y="84" text-anchor="middle" fill="white" font-size="14">+</text>
+
+                        <path d="M50 160 L50 80 L90 80" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+                        <path d="M150 120 L150 80 L110 80" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <!-- Output -->
+                        <rect x="60" y="20" width="80" height="30" rx="4" fill="#475569" />
+                        <text x="100" y="40" text-anchor="middle" fill="white" font-size="12">x_{l+1}</text>
+                        <path d="M100 70 L100 50" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+                    </svg>
+                `,
+                desc: "Mappings ($H$) mix streams. <br><code class='text-purple-400'>x_{l+1} = H_{res}x_l + H_{post}F(H_{pre}x_l)</code><br> <span class='text-red-400'>Problem:</span> $H_{res}$ is unbounded, leading to explosion."
+            },
+            mhc: {
+                title: "Manifold-Constrained HC",
+                svg: `
+                    <svg viewBox="0 0 200 300" class="w-full h-full text-slate-300 drop-shadow-xl">
+                        <!-- Input X -->
+                        <rect x="60" y="260" width="80" height="30" rx="4" fill="#475569" />
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">x_l</text>
+                        <path d="M100 260 L100 230" stroke="currentColor" stroke-width="2" />
+
+                        <!-- H_res Constrained -->
+                        <rect x="20" y="160" width="70" height="35" rx="4" fill="#059669" stroke="#34d399" stroke-width="2" />
+                        <text x="55" y="175" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Doubly</text>
+                        <text x="55" y="187" text-anchor="middle" fill="white" font-size="10">Stochastic</text>
+                        <path d="M100 230 L55 230 L55 195" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <!-- Right Branch -->
+                        <rect x="120" y="200" width="60" height="25" rx="4" fill="#059669" stroke="#34d399" />
+                        <text x="150" y="217" text-anchor="middle" fill="white" font-size="10">H_pre</text>
+                        <path d="M100 230 L150 230 L150 225" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <rect x="110" y="160" width="80" height="30" rx="4" fill="#0ea5e9" stroke="#38bdf8" />
+                        <text x="150" y="180" text-anchor="middle" fill="white" font-size="12">Layer F</text>
+                        <path d="M150 200 L150 190" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <rect x="120" y="120" width="60" height="25" rx="4" fill="#059669" stroke="#34d399" />
+                        <text x="150" y="137" text-anchor="middle" fill="white" font-size="10">H_post</text>
+                        <path d="M150 160 L150 145" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <!-- Addition -->
+                        <circle cx="100" cy="80" r="10" fill="#1e293b" stroke="currentColor" stroke-width="2" />
+                        <text x="100" y="84" text-anchor="middle" fill="white" font-size="14">+</text>
+                        <path d="M55 160 L55 80 L90 80" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+                        <path d="M150 120 L150 80 L110 80" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <!-- Output -->
+                        <rect x="60" y="20" width="80" height="30" rx="4" fill="#475569" />
+                        <text x="100" y="40" text-anchor="middle" fill="white" font-size="12">x_{l+1}</text>
+                        <path d="M100 70 L100 50" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)" />
+                    </svg>
+                `,
+                desc: "$H_{res}$ is projected to the <span class='text-emerald-400 font-bold'>Birkhoff Polytope</span>. <br>Rows/Cols sum to 1. Signal norm is preserved."
+            }
+        };
+
+        function setArch(type) {
+            document.getElementById('diagram-container').innerHTML = archData[type].svg;
+            document.getElementById('diagram-caption').innerHTML = archData[type].desc;
+
+            // Styles
+            document.querySelectorAll('.active-arch').forEach(el => el.classList.remove('active-arch', 'border-sky-500', 'border-purple-500', 'border-emerald-500'));
+
+            const btn = document.getElementById('btn-' + type);
+            if (type === 'resnet') btn.classList.add('border-sky-500');
+            if (type === 'hc') btn.classList.add('border-purple-500');
+            if (type === 'mhc') btn.classList.add('border-emerald-500');
+        }
+
+        // Initialize Architecture
+        setArch('resnet');
+
+
+        // --- Simulation Logic ---
+        let simMode = 'mhc'; // 'hc' or 'mhc'
+        let simInterval;
+        let layerValues = [10, 10, 10, 10, 10, 10, 10, 10]; // Represent signal strength at layers
+
+        function updateSim() {
+            const container = document.getElementById('sim-container');
+            container.innerHTML = '';
+
+            // Logic: 
+            // In HC, values multiply by noise > 1 (average 1.1)
+            // In mHC, values multiply by stochastic matrix (average 1.0)
+
+            let maxVal = 0;
+
+            for (let i = 0; i < layerValues.length; i++) {
+                if (simMode === 'hc') {
+                    // Slight random amplification at each step
+                    if (Math.random() > 0.3) layerValues[i] *= 1.15;
+                } else {
+                    // Conservation (Doubly Stochastic means sum roughly preserved)
+                    // Add slight noise but normalize
+                    let noise = (Math.random() - 0.5) * 0.5;
+                    layerValues[i] += noise;
+                    // Clamp to keep it clean visually, but conceptually it stays near initial
+                    if (layerValues[i] > 12) layerValues[i] -= 0.5;
+                    if (layerValues[i] < 8) layerValues[i] += 0.5;
+                }
+
+                // Height styling
+                let h = Math.min(layerValues[i] * 3, 220); // Scale for visual
+                if (h > 200) h = 200; // Cap visual
+
+                // Color based on height (intensity)
+                let colorClass = "bg-emerald-500";
+                if (layerValues[i] > 15) colorClass = "bg-yellow-400";
+                if (layerValues[i] > 25) colorClass = "bg-red-500";
+                if (layerValues[i] > 40) colorClass = "bg-white shadow-[0_0_15px_white]";
+
+                const bar = document.createElement('div');
+                bar.className = `w-8 mx-1 rounded-t-md transition-all duration-300 ${colorClass}`;
+                bar.style.height = h + 'px';
+                container.appendChild(bar);
+
+                if (layerValues[i] > maxVal) maxVal = layerValues[i];
+            }
+
+            const status = document.getElementById('sim-status');
+            const btnHc = document.getElementById('sim-btn-hc');
+            const btnMhc = document.getElementById('sim-btn-mhc');
+
+            if (simMode === 'hc') {
+                btnHc.classList.add('bg-purple-600', 'text-white');
+                btnHc.classList.remove('text-slate-400');
+                btnMhc.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+                btnMhc.classList.add('text-slate-400');
+
+                if (maxVal > 30) {
+                    status.innerHTML = `<span class="text-red-500 font-bold animate-pulse">CRITICAL: Gradient Explosion! (Norm > 1000)</span>`;
+                } else {
+                    status.innerHTML = `<span class="text-yellow-400">Status: Unstable (Amplifying...)</span>`;
+                }
+            } else {
+                btnMhc.classList.add('bg-emerald-600', 'text-white', 'shadow');
+                btnMhc.classList.remove('text-slate-400');
+                btnHc.classList.remove('bg-purple-600', 'text-white');
+                btnHc.classList.add('text-slate-400');
+
+                status.innerHTML = `<span class="text-emerald-400">Status: Stable (Norm Preserved)</span>`;
+            }
+        }
+
+        function resetSim() {
+            clearInterval(simInterval);
+            layerValues = [10, 10, 10, 10, 10, 10, 10, 10]; // Reset
+            simInterval = setInterval(updateSim, 300); // Fast update
+        }
+
+        resetSim();
+
+
+        // --- Chart.js Results ---
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Benchmark Chart (Bar)
+            const ctxBench = document.getElementById('benchmarkChart').getContext('2d');
+            new Chart(ctxBench, {
+                type: 'bar',
+                data: {
+                    labels: ['BBH', 'DROP', 'GSM8K', 'MATH', 'MMLU'],
+                    datasets: [
+                        {
+                            label: 'Baseline (27B)',
+                            data: [43.8, 47.0, 73.7, 22.0, 59.0],
+                            backgroundColor: '#475569'
+                        },
+                        {
+                            label: 'Hyper-Connections (HC)',
+                            data: [48.9, 51.6, 74.3, 26.4, 63.0],
+                            backgroundColor: '#a855f7'
+                        },
+                        {
+                            label: 'mHC (Ours)',
+                            data: [51.0, 53.9, 74.7, 26.0, 63.4],
+                            backgroundColor: '#10b981'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0' } }
+                    }
+                }
+            });
+
+            // 2. Stability Chart (Line - Illustrative)
+            const ctxStab = document.getElementById('stabilityChart').getContext('2d');
+            // Generate illustrative data
+            const steps = Array.from({ length: 50 }, (_, i) => i * 1000);
+            const baselineData = steps.map(x => 0.1 / (1 + x / 10000) + 0.05);
+            const hcData = steps.map((x, i) => {
+                let val = 0.12 / (1 + x / 15000) + 0.08;
+                if (i > 20 && i < 35) val += Math.random() * 0.1; // Spike/Instability
+                return val;
+            });
+            const mhcData = steps.map(x => 0.1 / (1 + x / 10000) + 0.052); // Similar to baseline, slightly smooth
+
+            new Chart(ctxStab, {
+                type: 'line',
+                data: {
+                    labels: steps,
+                    datasets: [
+                        {
+                            label: 'HC (Unstable)',
+                            data: hcData,
+                            borderColor: '#a855f7',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'mHC (Stable)',
+                            data: mhcData,
+                            borderColor: '#10b981',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Baseline',
+                            data: baselineData,
+                            borderColor: '#64748b',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Gradient Norm', color: '#94a3b8' },
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Training Steps', color: '#94a3b8' },
+                            grid: { display: false },
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0' } }
+                    }
+                }
+            });
+        });
+    </script>
+
+
+</body>
+
+</html>
